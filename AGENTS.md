@@ -37,7 +37,7 @@ getters, setters or activity flag.
 
 | Declaration | Behavior |
 | --- | --- |
-| `explicit PicoPulse(uint8_t decayUnitMs = 5, uint8_t tolerance = 10)` | Start at rest. Treat a zero unit as 1 ms. Accept units up to 255 ms and tolerances from 0 to 255. |
+| `explicit PicoPulse(uint8_t decayUnitMs = 7, uint8_t tolerance = 10)` | Start at rest. Treat a zero unit as 1 ms. Accept units up to 255 ms and tolerances from 0 to 255. |
 | `uint8_t sync(uint8_t amplitude)` | Apply all due decay, process one fresh sample (0–255) and return the resulting level (0–255). |
 | `uint8_t sync()` | Apply all due decay and return the level without changing the input reference, even at extinction. |
 | `void reset()` | Clear the reference, level and timing history. Retain the configuration. |
@@ -80,7 +80,7 @@ through the existing adapter in `src/infrastructure/`.
 For a single full-scale attack with default settings, use these cumulative
 deadlines as the regression reference.
 
-| Elapsed ms | 0 | 5 | 15 | 30 | 55 | 95 | 160 | 265 | 435 |
+| Elapsed ms | 0 | 7 | 21 | 42 | 77 | 133 | 224 | 371 | 609 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Level | 255 | 127 | 63 | 31 | 15 | 7 | 3 | 1 | 0 |
 

@@ -39,8 +39,8 @@ TEST_F(PicoPulseTests, HalvesExactlyAtEachDefaultDeadline)
     };
 
     const Transition transitions[] = {
-        {5, 255, 127}, {15, 127, 63}, {30, 63, 31}, {55, 31, 15},
-        {95, 15, 7}, {160, 7, 3}, {265, 3, 1}, {435, 1, 0}
+        {7, 255, 127}, {21, 127, 63}, {42, 63, 31}, {77, 31, 15},
+        {133, 15, 7}, {224, 7, 3}, {371, 3, 1}, {609, 1, 0}
     };
 
     for (const auto& step : transitions)
@@ -53,6 +53,20 @@ TEST_F(PicoPulseTests, HalvesExactlyAtEachDefaultDeadline)
         setMillis(step.timeMs + 1);
         EXPECT_EQ(step.after, pulse.sync());
     }
+}
+
+TEST_F(PicoPulseTests, ExplicitFiveMillisecondUnitPreservesTheOriginalTiming)
+{
+    PicoPulse pulse(5);
+    ASSERT_EQ(255, pulse.sync(255));
+    setMillis(4);
+    EXPECT_EQ(255, pulse.sync());
+    setMillis(5);
+    EXPECT_EQ(127, pulse.sync());
+    setMillis(434);
+    EXPECT_EQ(1, pulse.sync());
+    setMillis(435);
+    EXPECT_EQ(0, pulse.sync());
 }
 
 TEST_F(PicoPulseTests, AppliesDefaultToleranceToFirstSampleAndAfterReset)
@@ -86,11 +100,11 @@ TEST_F(PicoPulseTests, FallingInputLowersTheReferenceAndAllowsANewAttack)
     EXPECT_EQ(200, pulse.sync(200));
     setMillis(1);
     EXPECT_EQ(200, pulse.sync(80));
-    setMillis(5);
+    setMillis(7);
     EXPECT_EQ(150, pulse.sync(150));
-    setMillis(9);
+    setMillis(13);
     EXPECT_EQ(150, pulse.sync());
-    setMillis(10);
+    setMillis(14);
     EXPECT_EQ(75, pulse.sync());
 }
 
@@ -100,13 +114,13 @@ TEST_F(PicoPulseTests, MaskedRiseUpdatesTheReferenceWithoutPostponingDecay)
     EXPECT_EQ(255, pulse.sync(255));
     setMillis(1);
     EXPECT_EQ(255, pulse.sync(20));
-    setMillis(6);
+    setMillis(8);
     EXPECT_EQ(127, pulse.sync(60));
-    setMillis(15);
+    setMillis(21);
     EXPECT_EQ(63, pulse.sync());
-    setMillis(16);
+    setMillis(22);
     EXPECT_EQ(63, pulse.sync(65));
-    setMillis(17);
+    setMillis(23);
     EXPECT_EQ(71, pulse.sync(71));
 }
 
@@ -116,9 +130,9 @@ TEST_F(PicoPulseTests, RiseEqualToTheOutputPreservesTheNextDeadline)
     EXPECT_EQ(255, pulse.sync(255));
     setMillis(1);
     EXPECT_EQ(255, pulse.sync(0));
-    setMillis(6);
+    setMillis(8);
     EXPECT_EQ(127, pulse.sync(127));
-    setMillis(15);
+    setMillis(21);
     EXPECT_EQ(63, pulse.sync());
     EXPECT_EQ(63, pulse.sync(127));
 }
@@ -127,11 +141,11 @@ TEST_F(PicoPulseTests, LateUpdatesKeepTheOriginalDeadlines)
 {
     PicoPulse pulse;
     EXPECT_EQ(255, pulse.sync(255));
-    setMillis(32);
+    setMillis(44);
     EXPECT_EQ(31, pulse.sync());
-    setMillis(54);
+    setMillis(76);
     EXPECT_EQ(31, pulse.sync());
-    setMillis(55);
+    setMillis(77);
     EXPECT_EQ(15, pulse.sync());
 }
 
@@ -139,7 +153,7 @@ TEST_F(PicoPulseTests, CatchesUpAllEightHalvingsInOneCall)
 {
     PicoPulse pulse;
     EXPECT_EQ(255, pulse.sync(255));
-    setMillis(435);
+    setMillis(609);
     EXPECT_EQ(0, pulse.sync());
     EXPECT_EQ(0, pulse.sync(255));
 }
@@ -150,11 +164,11 @@ TEST_F(PicoPulseTests, AppliesAllDueDecayBeforeComparingTheNewSample)
     EXPECT_EQ(255, pulse.sync(255));
     setMillis(1);
     EXPECT_EQ(255, pulse.sync(0));
-    setMillis(32);
+    setMillis(44);
     EXPECT_EQ(60, pulse.sync(60));
-    setMillis(36);
+    setMillis(50);
     EXPECT_EQ(60, pulse.sync());
-    setMillis(37);
+    setMillis(51);
     EXPECT_EQ(30, pulse.sync());
 }
 
@@ -162,13 +176,13 @@ TEST_F(PicoPulseTests, PreservesTheReferenceAfterExtinctionUntilInputFalls)
 {
     PicoPulse pulse;
     EXPECT_EQ(200, pulse.sync(200));
-    setMillis(435);
+    setMillis(609);
     EXPECT_EQ(0, pulse.sync(200));
-    setMillis(500);
+    setMillis(700);
     EXPECT_EQ(0, pulse.sync(200));
-    setMillis(501);
+    setMillis(701);
     EXPECT_EQ(0, pulse.sync(100));
-    setMillis(502);
+    setMillis(702);
     EXPECT_EQ(150, pulse.sync(150));
 }
 
@@ -176,13 +190,13 @@ TEST_F(PicoPulseTests, DistinguishesMissingSamplesFromMeasuredSilence)
 {
     PicoPulse pulse;
     EXPECT_EQ(200, pulse.sync(200));
-    setMillis(5);
-    EXPECT_EQ(100, pulse.sync());
-    setMillis(6);
-    EXPECT_EQ(100, pulse.sync(200));
     setMillis(7);
-    EXPECT_EQ(100, pulse.sync(0));
+    EXPECT_EQ(100, pulse.sync());
     setMillis(8);
+    EXPECT_EQ(100, pulse.sync(200));
+    setMillis(9);
+    EXPECT_EQ(100, pulse.sync(0));
+    setMillis(10);
     EXPECT_EQ(200, pulse.sync(200));
 }
 
@@ -192,11 +206,11 @@ TEST_F(PicoPulseTests, RepeatedSilenceAllowsDecayToFinishAndRearm)
     EXPECT_EQ(255, pulse.sync(255));
     setMillis(1);
     EXPECT_EQ(255, pulse.sync(0));
-    setMillis(15);
+    setMillis(21);
     EXPECT_EQ(63, pulse.sync(0));
-    setMillis(434);
+    setMillis(608);
     EXPECT_EQ(1, pulse.sync(0));
-    setMillis(435);
+    setMillis(609);
     EXPECT_EQ(0, pulse.sync(0));
     EXPECT_EQ(255, pulse.sync(255));
 }
@@ -272,7 +286,7 @@ TEST_F(PicoPulseTests, ReferenceNearFullScaleDoesNotWrapTheThreshold)
 {
     PicoPulse pulse;
     EXPECT_EQ(250, pulse.sync(250));
-    setMillis(5);
+    setMillis(7);
     EXPECT_EQ(125, pulse.sync(255));
     EXPECT_EQ(125, pulse.sync(245));
     EXPECT_EQ(125, pulse.sync(255));
@@ -285,11 +299,11 @@ TEST_F(PicoPulseTests, PreservesDeadlinesAcrossClockRollover)
     PicoPulse pulse;
     setMillis(UINT32_MAX - 2);
     EXPECT_EQ(255, pulse.sync(255));
-    setMillis(1);
+    setMillis(3);
     EXPECT_EQ(255, pulse.sync());
-    setMillis(2);
+    setMillis(4);
     EXPECT_EQ(127, pulse.sync());
-    setMillis(12);
+    setMillis(18);
     EXPECT_EQ(63, pulse.sync());
 }
 
@@ -330,9 +344,9 @@ TEST_F(PicoPulseTests, InterleavedEnvelopesKeepIndependentReferencesAndDeadlines
     setMillis(4);
     EXPECT_EQ(40, green.sync());
     EXPECT_EQ(200, red.sync());
-    setMillis(5);
+    setMillis(7);
     EXPECT_EQ(100, red.sync());
-    setMillis(6);
+    setMillis(8);
     green.reset();
     EXPECT_EQ(0, green.sync());
     EXPECT_EQ(100, red.sync(200));
@@ -345,7 +359,9 @@ TEST_F(PicoPulseTests, InterleavedEnvelopesKeepIndependentReferencesAndDeadlines
     setMillis(14);
     EXPECT_EQ(0, green.sync());
     EXPECT_EQ(100, red.sync());
-    setMillis(15);
+    setMillis(20);
+    EXPECT_EQ(100, red.sync());
+    setMillis(21);
     EXPECT_EQ(50, red.sync());
     setMillis(32);
     EXPECT_EQ(30, blue.sync());
@@ -361,10 +377,10 @@ TEST_F(PicoPulseTests, ReadsTheClockExactlyOncePerSyncAndNeverForConstructionOrR
     EXPECT_EQ(2u, fakeArduino::millisReadCount());
     EXPECT_EQ(255, pulse.sync(255));
     EXPECT_EQ(3u, fakeArduino::millisReadCount());
-    setMillis(32);
+    setMillis(44);
     EXPECT_EQ(31, pulse.sync());
     EXPECT_EQ(4u, fakeArduino::millisReadCount());
-    setMillis(160);
+    setMillis(224);
     EXPECT_EQ(3, pulse.sync(0));
     EXPECT_EQ(5u, fakeArduino::millisReadCount());
     pulse.reset();

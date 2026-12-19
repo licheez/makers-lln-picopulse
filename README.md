@@ -12,7 +12,15 @@
 PicoPulse generates non-blocking 8-bit pulse envelopes for Arduino using
 integer arithmetic. A rise strictly above the configured tolerance starts
 an attack if the input exceeds the current output. The level then halves
-at Fibonacci intervals, starting at 5 and 10 ms by default.
+at Fibonacci intervals. The default decay unit is 7 ms and the default
+tolerance is 10. The first two intervals last 7 and 14 ms. A single
+full-scale pulse reaches zero after 609 ms.
+
+| Elapsed time (ms) | 0 | 7 | 21 | 42 | 77 | 133 | 224 | 371 | 609 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Output level | 255 | 127 | 63 | 31 | 15 | 7 | 3 | 1 | 0 |
+
+Use `PicoPulse pulse(5);` to retain the previous 5 ms timing.
 
 Call `sync(amplitude)` for a fresh measurement or `sync()` to advance time
 without a measurement. A measured zero clears the input reference while

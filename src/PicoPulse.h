@@ -18,7 +18,7 @@ namespace makerslln
          * Call either sync overload regularly. Each call reads millis() once and
          * applies all due halvings before processing any fresh sample. Intervals
          * follow 1, 2, 3, 5, 8, 13, 21 and 34 decay units. Odd levels round down.
-         * The default full-scale envelope reaches zero after 435 ms.
+         * The default full-scale envelope reaches zero after 609 ms.
          *
          * Elapsed time must be less than one full 32-bit millisecond wrap since
          * the last attack or scheduled decay while active. No background work
@@ -29,12 +29,12 @@ namespace makerslln
         public:
             /**
              * @brief Creates a silent envelope without reading the clock.
-             * @param decayUnitMs First interval in milliseconds (default 5).
+             * @param decayUnitMs First interval in milliseconds (default 7).
              *        Zero selects 1 ms. The maximum is 255 ms.
              * @param tolerance Largest ignored rise in amplitude units (0–255,
              *        default 10). Zero accepts any rise and 255 disables attacks.
              */
-            explicit PicoPulse(uint8_t decayUnitMs = 5, uint8_t tolerance = 10);
+            explicit PicoPulse(uint8_t decayUnitMs = 7, uint8_t tolerance = 10);
 
             /**
              * @brief Applies elapsed decay and processes one fresh sample.
