@@ -1,7 +1,7 @@
 # AGENTS.md — MakersLLN PicoPulse
 
 MakersLLN PicoPulse is a lightweight Arduino pulse envelope generator for
-the classic Nano (ATmega328P). The current stage covers infrastructure only.
+the classic Nano (ATmega328P). Instant attack, gentle decay.
 
 ## Development workflow
 
@@ -18,27 +18,89 @@ the classic Nano (ATmega328P). The current stage covers infrastructure only.
 
 - Use `makers-lln-picopulse` for the repository, `PicoPulse` for the CMake
   project, `picopulse` for the static library and `picopulse_tests` for host tests.
-- Reserve `src/PicoPulse.h` and `makerslln::picopulse::PicoPulse` for the
-  future public class. Use nested C++11 namespace blocks. Discuss the API
-  before adding declarations to the placeholder header.
-- Keep the library independent of other MakersLLN libraries and output devices.
-  Use C++11, integer arithmetic and no dynamic allocation in library code.
-- Keep signal processing cooperative and non-blocking. The intended behavior
-  is instant attack and progressive halving with Fibonacci intervals starting
-  at 5 and 10 ms. Inputs and outputs are 8-bit values. Keep instances independent.
-- Isolate Arduino clock access in `src/infrastructure/ArduinoAdapter` under
-  `makerslln::picopulse::infrastructure::arduino`. Treat milliseconds as a
-  wrapping 32-bit counter. Keep the simulated core under `tests/support/`.
+- Keep the single envelope class `makerslln::picopulse::PicoPulse` in
+  `src/PicoPulse.h` and `src/PicoPulse.cpp`. Use nested C++11 namespace blocks.
+  Preserve the header's targeted `using` declaration so sketches can write
+  `PicoPulse red;` after `#include <PicoPulse.h>`.
+- Use fixed-width integers and integer arithmetic. Avoid dynamic allocation,
+  floating point and dependencies on other MakersLLN libraries.
+- Keep instances independent. The application supplies samples, calls either
+  `sync` overload regularly and drives physical outputs. Keep the library
+  cooperative and non-blocking, with no background tasks, pin access,
+  interrupt handlers or timer configuration.
+
+## Public contract
+
+Keep the constructor explicit and declare defaults only in the header.
+Configuration is immutable. The API has no separate initialization step,
+getters, setters or activity flag.
+
+| Declaration | Behavior |
+| --- | --- |
+| `explicit PicoPulse(uint8_t decayUnitMs = 5, uint8_t tolerance = 10)` | Start at rest. Treat a zero unit as 1 ms. Accept units up to 255 ms and tolerances from 0 to 255. |
+| `uint8_t sync(uint8_t amplitude)` | Apply all due decay, process one fresh sample (0–255) and return the resulting level (0–255). |
+| `uint8_t sync()` | Apply all due decay and return the level without changing the input reference, even at extinction. |
+| `void reset()` | Clear the reference, level and timing history. Retain the configuration. |
+
+Construction and reset never read the clock. Each sync call reads it exactly
+once, even at rest. Use only `makerslln::picopulse::infrastructure::arduino::millis()`
+through the existing adapter in `src/infrastructure/`.
+
+## Input and attack
+
+- Start the reference at zero. Apply tolerance from the first measurement
+  and again after reset. A lower sample immediately becomes the reference
+  without changing the decayed level or its deadlines. In particular,
+  `sync(0)` reports measured silence and lets the envelope decay naturally.
+- After handling decreases, compare the difference between the sample and
+  the reference with the tolerance. A difference at or below tolerance leaves
+  the reference unchanged, so small rises can accumulate. Zero tolerance
+  accepts any rise. A tolerance of 255 prevents all attacks.
+- A rise strictly above tolerance always updates the reference. Only a sample
+  that also exceeds the level after decay starts a new attack. Set the level
+  immediately to that sample and restart timing at the current timestamp.
+  A qualifying sample equal to or below the level preserves every deadline.
+
+## Decay and state
+
+- Initialize both intervals to the decay unit on reset and on each attack.
+  At each deadline, advance the timestamp by the scheduled interval, halve
+  the level with a right shift and advance the Fibonacci pair by addition.
+  Preserve the original schedule when catching up after a late call.
+- Use unsigned 32-bit subtraction for elapsed milliseconds across rollover.
+  While active, elapsed time since the attack or last scheduled halving must
+  remain below one complete clock cycle. Stop at zero and retain the reference.
+  An 8-bit level requires at most eight halvings per call.
+- Keep the seven per-instance fields and the verified 12-byte AVR footprint
+  (36 bytes for three instances). Use four 8-bit values for configuration,
+  reference and level, two 16-bit intervals and one 32-bit timestamp.
+  At a 255 ms unit the last useful interval is 8,670 ms and the final sum
+  is 14,025 ms. No step counter, lookup table or multiplication is needed.
+
+For a single full-scale attack with default settings, use these cumulative
+deadlines as the regression reference.
+
+| Elapsed ms | 0 | 5 | 15 | 30 | 55 | 95 | 160 | 265 | 435 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Level | 255 | 127 | 63 | 31 | 15 | 7 | 3 | 1 | 0 |
 
 ## Verification
 
 - Use the shared `native-tests`, `native-coverage` and `arduino-avr` presets.
   Keep Google Test and the simulated core exclusive to native builds.
   Use `PICOPULSE_NATIVE_TESTS` and `PICOPULSE_COVERAGE` for the CMake options.
-- Prefer black-box tests for public behavior, boundaries and state transitions.
-  Preserve existing expectations and discuss specification changes.
-- Run relevant tests and the coverage target after changes. Require 100% of
-  executable lines under `src/` with GCC, gcov and gcovr.
-- Compile the validation sketch for `arduino:avr:nano:cpu=atmega328`.
-  Report host tests, coverage, AVR compilation and hardware validation
-  separately. Identify untested configurations.
+- Test through the public API with deterministic timestamps. Reset the fake
+  clock in `tests/support/` for each scenario and count clock reads there.
+  Keep expected results independent of the implementation. Preserve existing
+  expectations and discuss specification changes before adjusting tests.
+- Check each deadline one millisecond before, at and after it. Cover threshold
+  boundaries, masked rises, silence, missing samples, catch-up, rollover,
+  reset, reactivation and interleaved instances.
+- Run the native suite and the `coverage` target after code changes. The target
+  enforces 100% executable line coverage under `src/` with GCC, gcov and gcovr.
+  Also check `build/native-coverage/coverage.json` for 100% branch coverage
+  in `src/PicoPulse.cpp`. Preserve the coverage filters.
+- Build the validation sketch for `arduino:avr:nano:cpu=atmega328`. Keep its
+  three constructor forms and AVR size assertion. Report instance size
+  separately from total sketch Flash and SRAM usage. Distinguish host tests,
+  coverage, AVR compilation and physical checks. Identify untested targets.
