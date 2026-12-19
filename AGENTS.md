@@ -115,10 +115,18 @@ deadlines as the regression reference.
   repository root, pass `--library .` to Arduino CLI to test the checkout.
   Keep each example in its own matching folder under `examples/` and list
   it in the README. Keep diagnostic sketches under `extras/validation/`.
-- CI runs strict Arduino Lint without registry-specific checks and builds
-  every example for the classic Nano. Before the first submission, run
-  `arduino-lint --compliance strict --library-manager submit .` locally.
-  Use `update` for subsequent releases once the library is indexed.
+- CI builds every example for the classic Nano and runs Arduino Lint with
+  `--compliance specification --library-manager false`. Use `strict` only
+  for optional diagnostics. It treats the space in the library name as an error.
+- Run release checks from the library root of a freshly extracted candidate
+  ZIP. Omit the trailing `.` and keep build products outside that directory.
+  For the first submission, run
+  `arduino-lint --compliance specification --library-manager submit`.
+  Replace `submit` with `update` after the library is indexed.
+- Two naming warnings are expected in specification mode. LP015 flags the
+  space in `MakersLLN PicoPulse`, which follows the MakersLLN family naming
+  convention. LS008 expects `MakersLLN_PicoPulse.h`. Keep the short public
+  header `PicoPulse.h` declared in `includes`. Review any other findings.
 - Before tagging, install the candidate ZIP in an isolated sketchbook.
   Compile the examples and README quick start without `--library` and verify
   the resolved library path. Announce Library Manager installation only

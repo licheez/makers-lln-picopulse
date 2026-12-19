@@ -461,12 +461,21 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes to
 `main` and on pull requests. The native job runs tests, enforces line coverage
 and uploads available reports as `pico-pulse-coverage`. The AVR job compiles
 the library, `BuildSmokeTest` and all seven [examples](#-examples) for the
-classic Nano. A separate job runs Arduino Lint in strict mode. To repeat
-that check locally, run the following command from the repository root.
+classic Nano.
+
+A separate job runs Arduino Lint in `specification` mode. To reproduce the
+CI check, run this command from the library root of a fresh checkout or an
+extracted ZIP. Local build folders can contain executables and extra
+sketches that Arduino Lint also scans.
 
 ```sh
-arduino-lint --compliance strict --library-manager false .
+arduino-lint --compliance specification --library-manager false
 ```
+
+Two naming warnings are expected. The space in `MakersLLN PicoPulse`
+follows the family naming convention (LP015). Sketches use the shorter
+header `PicoPulse.h` declared in [`library.properties`](library.properties)
+instead of `MakersLLN_PicoPulse.h` (LS008).
 
 ## 📄 License and author
 
