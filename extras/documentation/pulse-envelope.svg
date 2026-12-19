@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="title description">
+  <title id="title">PicoPulse: a 10 ms input pulse and its 609 ms envelope</title>
+  <desc id="description">Two linear views of the same pulse. Input and output jump to 255 at time zero. Input falls to zero at 10 ms. Output steps down to 127, 63, 31, 15, 7, 3, 1 and 0 at 7, 21, 42, 77, 133, 224, 371 and 609 ms. The second view magnifies levels 0 to 15.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #18324b; font-size: 19px }
+    .heading { font-size: 26px; font-weight: 700 }
+    .subheading { font-size: 21px; font-weight: 600 }
+    .tick { fill: #425d71; font-size: 18px; font-variant-numeric: tabular-nums }
+    .grid { fill: none; stroke: #d3e2e8; stroke-width: 1.4 }
+    .guide { fill: none; stroke: #9db8c3; stroke-width: 1.5; stroke-dasharray: 4 5 }
+    .output { fill: none; stroke: #00776f; stroke-width: 5; stroke-linejoin: round }
+    .input { fill: none; stroke: #bc4813; stroke-width: 3; stroke-dasharray: 8 5 }
+    .label { font-weight: 600; fill: #006c66 }
+  </style>
+  <rect x="1" y="1" width="1118" height="548" rx="18" fill="#fbfdfe" stroke="#d3e2e8" stroke-width="2"/>
+  <text class="heading" x="35" y="46">PicoPulse · 7 ms decay unit</text>
+  <path class="input" d="M715 38h52"/>
+  <text x="778" y="45">Input</text>
+  <path class="output" d="M885 38h52"/>
+  <text x="948" y="45">Envelope</text>
+  <path class="grid" d="M35 72H1085M560 100V512"/>
+  <text class="subheading" x="35" y="117">Attack and first four halvings</text>
+  <text class="subheading" x="592" y="117">Final four halvings · enlarged levels</text>
+
+  <!-- Left view: x = 92 + 5t, y = 468 - 1.2L. -->
+  <path class="grid" d="M92 162H512M92 315.6H512M92 392.4H512M92 430.8H512M92 468H512"/>
+  <path class="guide" d="M127 162V468M197 315.6V468M302 392.4V468M477 430.8V468"/>
+  <path fill="#d2efea" d="M92 468V162H127V315.6H197V392.4H302V430.8H477V450H512V468Z"/>
+  <path id="early-envelope" class="output" d="M92 468V162H127V315.6H197V392.4H302V430.8H477V450H512"/>
+  <path id="early-input" class="input" d="M92 468V162H142V468H512"/>
+  <g text-anchor="end">
+    <text class="tick" x="76" y="168">255</text>
+    <text class="tick" x="76" y="322">127</text>
+    <text class="tick" x="76" y="399">63</text>
+    <text class="tick" x="76" y="437">31</text>
+    <text class="tick" x="76" y="474">0</text>
+  </g>
+  <g text-anchor="middle">
+    <text class="tick" x="92" y="498">0</text>
+    <text class="tick" x="127" y="498">7</text>
+    <text class="tick" x="197" y="498">21</text>
+    <text class="tick" x="302" y="498">42</text>
+    <text class="tick" x="477" y="498">77</text>
+    <text class="tick" x="302" y="529">Elapsed time (ms)</text>
+  </g>
+  <path d="M142 218H195" stroke="#bc4813" stroke-width="1.8"/>
+  <circle cx="142" cy="218" r="4" fill="#bc4813"/>
+  <text x="207" y="224" style="fill:#a33d0e;font-weight:600">Input ends at 10 ms</text>
+  <path d="M477 450L440 363H412" fill="none" stroke="#00776f" stroke-width="1.8"/>
+  <circle cx="477" cy="450" r="5" fill="#00776f"/>
+  <text class="label" x="402" y="369" text-anchor="end">15 at 77 ms</text>
+
+  <!-- Right view: x = 624 + 0.8(t - 77), y = 468 - 20.4L. -->
+  <path class="grid" d="M624 162H1072M624 325.2H1072M624 406.8H1072M624 447.6H1072M624 468H1072"/>
+  <path class="guide" d="M668.8 162V468M741.6 325.2V468M859.2 406.8V468M1049.6 447.6V468"/>
+  <path fill="#d2efea" d="M624 468V162H668.8V325.2H741.6V406.8H859.2V447.6H1049.6V468Z"/>
+  <path id="late-envelope" class="output" d="M624 162H668.8V325.2H741.6V406.8H859.2V447.6H1049.6V468H1072"/>
+  <path id="late-input" class="input" d="M624 468H1072"/>
+  <circle cx="624" cy="162" r="5" fill="#00776f"/>
+  <g text-anchor="end">
+    <text class="tick" x="609" y="168">15</text>
+    <text class="tick" x="609" y="331">7</text>
+    <text class="tick" x="609" y="413">3</text>
+    <text class="tick" x="609" y="452">1</text>
+    <text class="tick" x="609" y="474">0</text>
+  </g>
+  <g text-anchor="middle">
+    <text class="tick" x="624" y="498">77</text>
+    <text class="tick" x="668.8" y="498">133</text>
+    <text class="tick" x="741.6" y="498">224</text>
+    <text class="tick" x="859.2" y="498">371</text>
+    <text class="tick" x="1049.6" y="498">609</text>
+    <text class="tick" x="848" y="529">Elapsed time (ms)</text>
+  </g>
+  <path d="M1049.6 468L1007 363H985" fill="none" stroke="#00776f" stroke-width="1.8"/>
+  <circle cx="1049.6" cy="468" r="5" fill="#00776f"/>
+  <text class="label" x="975" y="369" text-anchor="end">Zero at 609 ms</text>
+</svg>

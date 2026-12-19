@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(PicoPulse LANGUAGES CXX)
+project(PicoPulse VERSION 1.0.0 LANGUAGES CXX)
 
 option(PICOPULSE_NATIVE_TESTS "Build native unit tests" ON)
 option(PICOPULSE_COVERAGE "Enable GCC line coverage for native tests" OFF)
@@ -111,17 +111,11 @@ elseif (CMAKE_SYSTEM_PROCESSOR STREQUAL "avr")
             ARDUINO_ARCH_AVR
     )
 
-    # Arduino CLI compiles the sketch's src tree recursively without library metadata.
-    set(smoke_sketch "${CMAKE_CURRENT_BINARY_DIR}/BuildSmokeTest")
     add_custom_target(arduino-smoke ALL
-            COMMAND "${CMAKE_COMMAND}" -E rm -rf "${smoke_sketch}/src"
-            COMMAND "${CMAKE_COMMAND}" -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/extras/validation/BuildSmokeTest" "${smoke_sketch}"
-            COMMAND "${CMAKE_COMMAND}" -E copy_directory
-            "${CMAKE_CURRENT_SOURCE_DIR}/src" "${smoke_sketch}/src"
             COMMAND "${ARDUINO_CLI}" compile --fqbn "${ARDUINO_FQBN}"
             --build-path "${CMAKE_CURRENT_BINARY_DIR}/smoke"
-            "${smoke_sketch}"
+            --library "${CMAKE_CURRENT_SOURCE_DIR}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/extras/validation/BuildSmokeTest"
             USES_TERMINAL
             VERBATIM
     )

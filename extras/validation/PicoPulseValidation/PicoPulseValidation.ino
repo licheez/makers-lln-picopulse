@@ -3,8 +3,8 @@
  * @brief Compares three PicoPulse decay units on the classic Nano snowman.
  *
  * Wire each active-high LED through its own 220 ohm resistor to GND.
- * Red uses D5, green D6 and blue D9. Stage the repository's src directory
- * beside this sketch as for BuildSmokeTest, then compile for the ATmega328P.
+ * Red uses D5, green D6 and blue D9. Install MakersLLN PicoPulse
+ * or compile from the repository root with Arduino CLI and --library .
  *
  * The wiring check runs once before simultaneous pulses. No terminal is needed.
  * At 115200 baud send 0 stop, 1 wiring, 2 simultaneous, 3 staggered,
@@ -17,7 +17,7 @@
 
 #include <Arduino.h>
 #include <stdio.h>
-#include "src/PicoPulse.h"
+#include <PicoPulse.h>
 
 constexpr uint8_t RED = 0;
 constexpr uint8_t GREEN = 1;

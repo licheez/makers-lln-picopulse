@@ -104,3 +104,24 @@ deadlines as the regression reference.
   three constructor forms and AVR size assertion. Report instance size
   separately from total sketch Flash and SRAM usage. Distinguish host tests,
   coverage, AVR compilation and physical checks. Identify untested targets.
+
+## Arduino packaging and releases
+
+- Keep the library name `MakersLLN PicoPulse`, public include `PicoPulse.h`
+  and AVR architecture in the root `library.properties`. Keep its semantic
+  version in sync with `project(PicoPulse VERSION ...)` in CMake. Prefix the
+  version with `v` for the Git tag (for example, `1.0.0` and `v1.0.0`).
+- Use `#include <PicoPulse.h>` in examples and validation sketches. From the
+  repository root, pass `--library .` to Arduino CLI to test the checkout.
+  Keep each example in its own matching folder under `examples/` and list
+  it in the README. Keep diagnostic sketches under `extras/validation/`.
+- CI runs strict Arduino Lint without registry-specific checks and builds
+  every example for the classic Nano. Before the first submission, run
+  `arduino-lint --compliance strict --library-manager submit .` locally.
+  Use `update` for subsequent releases once the library is indexed.
+- Before tagging, install the candidate ZIP in an isolated sketchbook.
+  Compile the examples and README quick start without `--library` and verify
+  the resolved library path. Announce Library Manager installation only
+  after confirming that the released version is indexed.
+- Obtain explicit approval before tagging, publishing a GitHub release or
+  submitting the repository to the Arduino Library Registry.

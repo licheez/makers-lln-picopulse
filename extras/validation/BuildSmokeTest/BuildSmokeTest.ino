@@ -3,7 +3,7 @@
  * @brief Checks the PicoPulse API and instance size on the classic Nano.
  */
 
-#include "src/PicoPulse.h"
+#include <PicoPulse.h>
 
 static_assert(sizeof(PicoPulse) == 12, "Expected a 12-byte PicoPulse on AVR");
 

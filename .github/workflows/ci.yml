@@ -55,3 +55,19 @@ jobs:
         run: |
           cmake --preset arduino-avr
           cmake --build --preset arduino-avr
+      - name: Compile all examples for the classic Nano
+        run: |
+          for sketch in examples/*/; do
+            echo "Compiling $sketch"
+            arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328 --library . "$sketch"
+          done
+
+  lint:
+    name: Arduino Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          compliance: strict
+          library-manager: 'false'
