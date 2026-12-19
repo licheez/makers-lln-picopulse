@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(picopulse STATIC
         src/PicoPulse.h
+        src/PicoPulse.cpp
         src/infrastructure/ArduinoAdapter.h
         src/infrastructure/ArduinoAdapter.cpp
 )
@@ -55,6 +56,7 @@ if (PICOPULSE_NATIVE_TESTS)
     add_executable(picopulse_tests
             tests/SmokeTests.cpp
             tests/ArduinoAdapterTests.cpp
+            tests/PicoPulseTests.cpp
             tests/support/Arduino.h
             tests/support/FakeArduino.h
             tests/support/FakeArduino.cpp

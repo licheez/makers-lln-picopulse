@@ -9,13 +9,15 @@
 
 ## 📘 Introduction
 
-PicoPulse is a lightweight Arduino library in development for generating
-non-blocking 8-bit pulse envelopes. The planned decay uses integer arithmetic
-and Fibonacci-based timing for responsive LED animations and other real-time
-applications.
+PicoPulse generates non-blocking 8-bit pulse envelopes for Arduino using
+integer arithmetic. A rise strictly above the configured tolerance starts
+an attack if the input exceeds the current output. The level then halves
+at Fibonacci intervals, starting at 5 and 10 ms by default.
 
-**Current stage** — Build infrastructure and clock adapter only.
-The public header is a placeholder. No envelope generator is available yet.
+Call `sync(amplitude)` for a fresh measurement or `sync()` to advance time
+without a measurement. A measured zero clears the input reference while
+decay continues. Each instance has its own state. The application controls
+the output device. See [PicoPulse.h](src/PicoPulse.h) for the full contract.
 
 ## 🛠️ Development
 
