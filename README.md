@@ -7,6 +7,10 @@
 ![CMake](https://img.shields.io/badge/Build-CMake-064F8C?logo=cmake&logoColor=white)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
+[![Arduino Library Manager](https://www.ardu-badge.com/badge/MakersLLN%20PicoPulse.svg)](#-arduino-library-manager)
+[![Latest GitHub release](https://img.shields.io/github/v/release/licheez/makers-lln-picopulse?logo=github&label=Release)](https://github.com/licheez/makers-lln-picopulse/releases/latest)
+[![CI on main](https://github.com/licheez/makers-lln-picopulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/licheez/makers-lln-picopulse/actions/workflows/ci.yml)
+
 **Contents**
 
 [Introduction](#-introduction) · [Key features](#-key-features) ·
@@ -15,7 +19,7 @@
 [Public API](#-public-api) · [Choosing the right settings](#-choosing-the-right-settings) ·
 [Performance and limitations](#-performance-and-limitations) ·
 [Development](#-development) · [Continuous integration](#-continuous-integration) ·
-[License and author](#-license-and-author)
+[MakersLLN Pico family](#-makerslln-pico-family) · [License and author](#-license-and-author)
 
 ## 📘 Introduction
 
@@ -26,9 +30,9 @@ PicoPulse turns a significant rise in an 8-bit signal into a pulse envelope. The
 jumps to the new level, then fades in steps while your sketch keeps running.
 Use it for LED feedback, rhythm displays or visualizing sensor activity.
 
-Part of the **MakersLLN Pico family**, PicoPulse works independently of the
-other libraries. Try [PulseLed](#-quick-start) with one LED or explore the
-waveform over USB with [PulsePlotter](examples/PulsePlotter/PulsePlotter.ino).
+PicoPulse is part of the [MakersLLN Pico family](#-makerslln-pico-family).
+Try [PulseLed](#-quick-start) with one LED or explore the waveform over USB
+with [PulsePlotter](examples/PulsePlotter/PulsePlotter.ino).
 
 ## ✨ Key features
 
@@ -108,13 +112,28 @@ envelope at 180, with the next halving at 19 ms.
 
 ## 📦 Installation
 
+### 📚 Arduino Library Manager
+
+1. Open **Library Manager** in the Arduino IDE.
+2. Search for **MakersLLN PicoPulse** and click **Install**.
+3. Open **File → Examples → MakersLLN PicoPulse** to find all seven sketches.
+
+Try **BasicPulse** with just a USB cable, or follow the [Quick start](#-quick-start)
+to flash an LED with **PulseLed**.
+
+### 💻 Arduino CLI
+
+```sh
+arduino-cli lib update-index
+arduino-cli lib install "MakersLLN PicoPulse"
+```
+
 ### 📂 Install from a ZIP file
 
-1. Download the [repository ZIP](https://github.com/licheez/makers-lln-picopulse/archive/refs/heads/main.zip)
-   and leave it compressed.
-2. In the Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library…**
+1. Open the [latest stable release](https://github.com/licheez/makers-lln-picopulse/releases/latest).
+2. Under **Assets**, download **Source code (zip)** and leave it compressed.
+3. In the Arduino IDE, choose **Sketch → Include Library → Add .ZIP Library…**
    and select the downloaded file.
-3. Open **File → Examples → MakersLLN PicoPulse** and choose a sketch.
 
 ### 🛠 Use a local checkout
 
@@ -457,9 +476,10 @@ electrical waveforms requires separate instruments.
 
 ## 🔄 Continuous integration
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes to
-`main` and on pull requests. The native job runs tests, enforces line coverage
-and uploads available reports as `pico-pulse-coverage`. The AVR job compiles
+The [GitHub Actions workflow](https://github.com/licheez/makers-lln-picopulse/blob/main/.github/workflows/ci.yml)
+runs on pushes to `main` and on pull requests.
+The native job runs tests, enforces line coverage and uploads available
+reports as `pico-pulse-coverage`. The AVR job compiles
 the library, `BuildSmokeTest` and all seven [examples](#-examples) for the
 classic Nano.
 
@@ -476,6 +496,17 @@ Two naming warnings are expected. The space in `MakersLLN PicoPulse`
 follows the family naming convention (LP015). Sketches use the shorter
 header `PicoPulse.h` declared in [`library.properties`](library.properties)
 instead of `MakersLLN_PicoPulse.h` (LS008).
+
+## 🔗 MakersLLN Pico family
+
+Each library works independently. Search for **MakersLLN** in the Arduino
+Library Manager to find all three.
+
+| Library | What you can do |
+| --- | --- |
+| **MakersLLN PicoPulse** | Turn a rise in an 8-bit signal into a pulse with instant attack and gradual decay. |
+| [MakersLLN PicoSonic](https://github.com/licheez/makers-lln-picosonic) | Measure distance with an HC-SR04 ultrasonic sensor while your sketch keeps running. |
+| [MakersLLN PicoSound](https://github.com/licheez/makers-lln-picosound) | Measure how sound levels change in low, mid and high frequency bands. |
 
 ## 📄 License and author
 
