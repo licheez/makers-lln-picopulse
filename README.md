@@ -392,7 +392,7 @@ native configuration.
 | [CMake preset](CMakePresets.json) | Purpose | Output directory |
 | --- | --- | --- |
 | `native-tests` | Build and run Google Test on the host | `build/native-tests/` |
-| `native-coverage` | Measure native coverage with GCC | `build/native-coverage/` |
+| `native-coverage` | Check line, function and branch coverage with GCC | `build/native-coverage/` |
 | `arduino-avr` | Build the AVR library and Nano validation sketch | `build/arduino-avr/` |
 
 In CLion, open the repository root and enable the three presets under
@@ -424,8 +424,21 @@ cmake --build --preset native-coverage --target coverage
 
 The [coverage target](cmake/coverage.cmake) clears old counters, runs CTest
 and writes `coverage.txt` and `coverage.json` under `build/native-coverage/`.
-It requires **100% of executable lines** under `src/`. Check the JSON report
-separately for the **100% branch coverage** goal in `src/PicoPulse.cpp`.
+The build requires **100% coverage of executable lines, functions and
+branches** in instrumented code under `src/`. Each project-wide total
+must be positive and match its covered count exactly.
+
+The Nano build disables C++ exceptions. The native report uses
+`--exclude-throw-branches` to omit exception paths marked by gcov.
+To inspect all branches, including those paths, run the following command
+from the repository root after the coverage build. Use the same `gcov`
+on `PATH` as the build. With the local Windows environment above, replace
+`gcovr` with `.\build-tools\venv\Scripts\gcovr.exe`. This command leaves
+the two reports intact.
+
+```sh
+gcovr --root . --filter "src/" --txt-metric branch build/native-coverage
+```
 
 ### 🔌 Arduino Nano
 
@@ -478,10 +491,11 @@ electrical waveforms requires separate instruments.
 
 The [GitHub Actions workflow](https://github.com/licheez/makers-lln-picopulse/blob/main/.github/workflows/ci.yml)
 runs on pushes to `main` and on pull requests.
-The native job runs tests, enforces line coverage and uploads available
-reports as `pico-pulse-coverage`. The AVR job compiles
-the library, `BuildSmokeTest` and all seven [examples](#-examples) for the
-classic Nano.
+The native job runs tests,
+checks [line, function and branch coverage](#-native-tests-and-coverage)
+and uploads available reports as `pico-pulse-coverage` even if the coverage
+check fails. The AVR job compiles the library, `BuildSmokeTest` and all
+seven [examples](#-examples) for the classic Nano.
 
 A separate job runs Arduino Lint in `specification` mode. To reproduce the
 CI check, run this command from the library root of a fresh checkout or an

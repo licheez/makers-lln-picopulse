@@ -96,10 +96,15 @@ deadlines as the regression reference.
 - Check each deadline one millisecond before, at and after it. Cover threshold
   boundaries, masked rises, silence, missing samples, catch-up, rollover,
   reset, reactivation and interleaved instances.
-- Run the native suite and the `coverage` target after code changes. The target
-  enforces 100% executable line coverage under `src/` with GCC, gcov and gcovr.
-  Also check `build/native-coverage/coverage.json` for 100% branch coverage
-  in `src/PicoPulse.cpp`. Preserve the coverage filters.
+- Run the native suite and the `coverage` target after code changes.
+- Use native Google Test and CTest with GCC, matching gcov and gcovr.
+  Require 100% coverage of executable lines, functions and branches in
+  instrumented code under `src/`. For each metric, check that the project
+  total is positive and the covered count equals the total exactly.
+- Keep the `src/` filter and use `--exclude-throw-branches` to omit only
+  exception paths marked by gcov. The Nano build disables C++ exceptions.
+  Use the raw diagnostic in the README to investigate changes in the
+  excluded branches. Keep `coverage.txt` and `coverage.json` for CI.
 - Build the validation sketch for `arduino:avr:nano:cpu=atmega328`. Keep its
   three constructor forms and AVR size assertion. Report instance size
   separately from total sketch Flash and SRAM usage. Distinguish host tests,

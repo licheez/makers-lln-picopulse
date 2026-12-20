@@ -13,7 +13,7 @@ find_program(GCOVR_COMMAND NAMES gcovr
         HINTS "${PROJECT_ROOT}/build-tools/venv/Scripts" "${PROJECT_ROOT}/build-tools/venv/bin" REQUIRED)
 set(summary "${BUILD_ROOT}/coverage.json")
 execute_process(
-        COMMAND "${GCOVR_COMMAND}" --root "${PROJECT_ROOT}" --filter "src/"
+        COMMAND "${GCOVR_COMMAND}" --root "${PROJECT_ROOT}" --filter "src/" --exclude-throw-branches
         --gcov-executable "\"${GCOV_COMMAND}\"" --json-summary "${summary}" --txt "${BUILD_ROOT}/coverage.txt"
         "${BUILD_ROOT}"
         WORKING_DIRECTORY "${PROJECT_ROOT}"
@@ -21,12 +21,16 @@ execute_process(
 )
 
 file(READ "${summary}" coverage)
-string(JSON total GET "${coverage}" line_total)
-string(JSON covered GET "${coverage}" line_covered)
-if (total EQUAL 0)
-    message(FATAL_ERROR "No executable source lines found under src/.")
-elseif (NOT covered EQUAL total)
-    message(FATAL_ERROR "Line coverage: ${covered}/${total}. The project requires 100%.")
-else ()
-    message(STATUS "Line coverage: ${covered}/${total} (100%).")
-endif ()
+# Check exact project-wide counts so a rounded percentage cannot hide a gap.
+foreach (metric IN ITEMS Line Function Branch)
+    string(TOLOWER "${metric}" key)
+    string(JSON total GET "${coverage}" "${key}_total")
+    string(JSON covered GET "${coverage}" "${key}_covered")
+    if (total LESS_EQUAL 0)
+        message(SEND_ERROR "${metric} coverage: no data under src/. Check instrumentation and filters.")
+    elseif (NOT covered EQUAL total)
+        message(SEND_ERROR "${metric} coverage: ${covered}/${total}. The project requires 100%.")
+    else ()
+        message(STATUS "${metric} coverage: ${covered}/${total} (100%).")
+    endif ()
+endforeach ()
