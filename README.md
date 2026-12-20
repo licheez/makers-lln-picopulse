@@ -10,6 +10,7 @@
 [![Arduino Library Manager](https://www.ardu-badge.com/badge/MakersLLN%20PicoPulse.svg)](#-arduino-library-manager)
 [![Latest GitHub release](https://img.shields.io/github/v/release/licheez/makers-lln-picopulse?logo=github&label=Release)](https://github.com/licheez/makers-lln-picopulse/releases/latest)
 [![CI on main](https://github.com/licheez/makers-lln-picopulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/licheez/makers-lln-picopulse/actions/workflows/ci.yml)
+[![Native coverage](https://img.shields.io/badge/Native_coverage-100%25_required-brightgreen)](#-native-tests-and-coverage)
 
 **Contents**
 
